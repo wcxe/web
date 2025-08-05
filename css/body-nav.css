@@ -1,0 +1,92 @@
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #121212;
+    color: #e0e0e0;
+    scroll-behavior: smooth;
+}
+
+/* Scrollbar decoration (滚动条装饰) */
+/* For Webkit-based browsers like Chrome, Safari */
+::-webkit-scrollbar {
+    width: 12px; /* Set the width of the scrollbar (设置滚动条的宽度) */
+}
+::-webkit-scrollbar-track {
+    background: #2d2d2d; /* Set the background color of the track (设置轨道背景色) */
+    border-radius: 10px; /* Add rounded corners (添加圆角) */
+}
+::-webkit-scrollbar-thumb {
+    background-color: #4b4b4b; /* Set the color of the thumb (设置滑块颜色) */
+    border-radius: 10px; /* Add rounded corners (添加圆角) */
+    border: 3px solid #2d2d2d; /* Add some padding to the thumb (为滑块添加一些内边距) */
+}
+::-webkit-scrollbar-thumb:hover {
+    background-color: #f97316; /* Change the thumb color on hover (鼠标悬停时改变滑块颜色) */
+}
+
+/* Fade-in/Fade-out effect for sections on scroll */
+/* 滚动时版块的淡入淡出效果 */
+.section.fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+.section.fade-in.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.section {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 1rem;
+}
+.navbar-shadow {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+/* Home page dynamic background animation (首页动态背景动画) */
+@keyframes dynamic-gradient {
+    0% { background-position: 0% 0%; }
+    50% { background-position: 100% 100%; }
+    100% { background-position: 0% 0%; }
+}
+.home-bg {
+    background: linear-gradient(135deg, #001f3f, #0074d9, #001f3f);
+    background-size: 400% 400%;
+    animation: dynamic-gradient 15s ease infinite;
+}
+
+/* Active navigation link styling (激活的导航链接样式) */
+.active-nav-link {
+    position: relative;
+    color: #f97316; /* Highlight color (高亮颜色) */
+    transition: color 0.3s ease-in-out;
+}
+.active-nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -5px;
+    width: 100%;
+    height: 2px;
+    background-color: #f97316;
+    transition: width 0.3s ease-in-out;
+}
+.nav-link::after {
+     /* Add a transition to make the underline appear smoothly */
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #f97316;
+    transition: width 0.3s ease-in-out;
+}
+.nav-link:hover::after {
+    width: 100%;
+}

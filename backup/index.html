@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="zh_CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Euphoria Hsuan</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    /* 引入 Inter 字体，提供更现代的视觉效果 */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    .fade-in {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 1s ease-in-out, transform 1s ease-in-out;
+    }
+    .fade-in.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    /* 自定义图标样式 */
+    .icon-container {
+      position: relative;
+    }
+    .icon-container .icon-base {
+      color: #9ca3af; /* 默认灰色 */
+      transition: color 0.3s ease-in-out;
+    }
+    .icon-container:hover .icon-base {
+      color: #f97316; /* 悬浮橙色 */
+    }
+    /* 动画 */
+    @keyframes pulse-slow {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.1);
+      }
+    }
+    .animate-pulse-slow {
+      animation: pulse-slow 10s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    /* 自定义Polymarket section样式 */
+    .polymarket-bg {
+        background-image: radial-gradient(circle at center, rgba(30, 41, 59, 0.8), rgba(17, 24, 39, 0.9)), url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%232d3748" fill-opacity="0.3"%3E%3Cpath d="M36 34.545v-4.14a2.915 2.915 0 01-3.082-2.825 2.915 2.915 0 013.082-2.825v-2.81c0-4.475-3.64-8.115-8.115-8.115H21.5V11.2h4.5v-3.7h-4.5V4h-3v3.5h-4.5v3.7h4.5v4.9h-10v3h-4.5v3.7h4.5v3h-4.5v3.7h4.5v4.9h-4.5v3.7h4.5v3.5h-4.5v3.7h4.5v4.9h-4.5v3.7h4.5v3.5h-4.5v3.7h4.5v4.9h-4.5v3.7h4.5V59H20v-5.2h-3v-3.7h3v-3.5h-3v-3.7h3v-4.9h-3v-3.7h3v-3.5h-3v-3.7h3v-4.9h-3v-3.7h3v-3.5h-3v-3.7h3v-4.9h-3v-3.7h3v-3.5h-3V-1h28.16C46.993 1.258 50.144 6.786 50 14.155v22.845H40v-4.14a2.915 2.915 0 01-3.082-2.825zM17 14.9h3v-3.7h-3v3.7zm13 31.4h-3v-3.7h3v3.7zm0-4.9h-3v-3.7h3v3.7zm0-3.7h-3v-3.5h3v3.5zm0-3.5h-3v-3.7h3v3.7zm0-3.7h-3v-4.9h3v4.9zm0-4.9h-3v-3.7h3v3.7zm0-3.7h-3v-3.5h3v3.5zm0-3.5h-3v-3.7h3v3.7zm0-3.7h-3v-4.9h3v4.9zm0-4.9h-3v-3.7h3v3.7zm0-3.7h-3v-3.5h3v3.5z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');
+    }
+  </style>
+</head>
+<body class="bg-black text-gray-200">
+
+  <nav id="navbar" class="fixed top-0 left-0 w-full z-40 transition-colors duration-300 bg-transparent">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-20">
+        <div class="flex-shrink-0">
+          <a href="#home" class="text-3xl font-bold text-orange-500 cursor-pointer">
+            <span class="text-white">E.</span>Hsuan
+          </a>
+        </div>
+
+        <div class="hidden md:flex space-x-8" id="desktop-nav">
+          </div>
+
+        <div class="flex items-center space-x-4">
+          <button id="lang-toggle" class="flex items-center justify-center p-2 rounded-lg bg-gray-800 hover:bg-orange-500 transition-colors duration-300">
+            <span id="lang-abbr" class="text-white text-sm font-bold mr-2">Zh_CN</span>
+            <i class="fa-solid fa-globe text-white text-xl"></i>
+          </button>
+          <button id="mobile-menu-toggle" class="md:hidden text-white hover:text-orange-500 transition-colors duration-300">
+            <i class="fa-solid fa-bars text-xl"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div id="mobile-drawer" class="fixed inset-0 z-50 transform translate-x-full transition-transform duration-500 ease-in-out bg-black/80 backdrop-blur-md">
+    <div class="absolute right-0 top-0 h-full w-64 bg-gray-900 shadow-2xl p-6 overflow-y-auto">
+      <div class="flex justify-end mb-6">
+        <button id="close-drawer" class="text-white hover:text-orange-500 transition-colors">
+          <i class="fa-solid fa-times text-2xl"></i>
+        </button>
+      </div>
+      <div class="flex flex-col space-y-4" id="mobile-nav">
+        </div>
+    </div>
+  </div>
+
+  <div id="lang-drawer" class="fixed inset-0 z-50 transform translate-x-full transition-transform duration-500 ease-in-out" style="background-color: rgba(0, 0, 0, 0.8);">
+    <div class="absolute right-0 top-0 h-full w-64 bg-gray-900 shadow-2xl p-6 overflow-y-auto">
+      <div class="flex justify-between items-center mb-6">
+        <h2 id="lang-drawer-title" class="text-xl font-bold text-orange-500">简体中文</h2>
+        <button id="close-lang-drawer" class="text-white hover:text-orange-500 transition-colors">
+          <i class="fa-solid fa-times text-2xl"></i>
+        </button>
+      </div>
+      <div class="flex flex-col space-y-4" id="lang-options">
+        </div>
+    </div>
+  </div>
+
+  <section id="home" class="relative h-screen flex flex-col justify-center items-center text-center p-8 overflow-hidden bg-gradient-to-br from-gray-900 via-blue-950 to-black">
+    <div class="relative z-10 space-y-4">
+      <div class="fade-in">
+        <p id="home-intro" class="text-xl font-medium text-gray-400">你好，我是</p>
+      </div>
+      <div class="fade-in">
+        <h1 id="home-name" class="text-6xl sm:text-7xl lg:text-8xl font-bold text-orange-500 leading-tight">Euphoria Hsuan</h1>
+      </div>
+      <div class="fade-in">
+        <p id="home-tagline" class="text-2xl sm:text-3xl text-gray-300 max-w-2xl mx-auto">一个热衷于加密货币和Polymarket的投资者</p>
+      </div>
+      <div class="fade-in">
+        <button id="learn-more-btn" class="mt-8 px-8 py-4 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-full shadow-lg transition-transform duration-300 transform hover:scale-105">
+          了解更多
+        </button>
+      </div>
+    </div>
+    <div class="absolute top-0 left-0 w-full h-full z-0 pointer-events-none">
+      <div class="w-96 h-96 bg-orange-600 rounded-full opacity-20 blur-3xl absolute top-1/4 left-1/4 animate-pulse"></div>
+      <div class="w-72 h-72 bg-blue-500 rounded-full opacity-20 blur-3xl absolute bottom-1/3 right-1/4 animate-pulse-slow"></div>
+    </div>
+  </section>
+
+  <section id="about_me" class="h-screen flex flex-col justify-center items-center bg-gray-950 py-20 px-8">
+    <div class="max-w-7xl mx-auto text-center">
+      <div class="fade-in">
+        <i class="fas fa-user-circle mx-auto text-orange-500 mb-6 text-6xl"></i>
+        <h2 id="aboutme-title" class="text-4xl font-bold text-orange-500">关于我</h2>
+      </div>
+      <div class="fade-in">
+        <p id="aboutme-p1" class="mt-4 text-xl text-gray-400 max-w-3xl mx-auto leading-relaxed">
+          我是一名对去中心化技术和加密货币充满热情的探索者。我坚信区块链技术拥有改变世界的潜力，能够构建一个更加透明、公平和高效的未来。
+        </p>
+      </div>
+      <div class="fade-in mt-12">
+        <h3 id="aboutme-skills-title" class="text-2xl font-bold text-white">我的专长和兴趣</h3>
+        <ul id="aboutme-skills-list" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-left max-w-3xl mx-auto">
+          </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="portfolio" class="bg-black py-20 px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="fade-in">
+        <h2 id="portfolio-title" class="text-4xl font-bold text-orange-500">投资组合</h2>
+        <p id="portfolio-description" class="mt-4 text-xl text-gray-400 max-w-3xl">以下是我的部分加密货币持有量，仅供参考。</p>
+      </div>
+      <div class="fade-in">
+        <div class="mt-12 bg-gray-900 rounded-2xl shadow-xl overflow-hidden border border-gray-700">
+          <table class="min-w-full divide-y divide-gray-700">
+            <thead class="bg-gray-800">
+              <tr id="portfolio-table-headers">
+                </tr>
+            </thead>
+            <tbody id="portfolio-table-body" class="divide-y divide-gray-800">
+              </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="polymarket" class="relative min-h-screen flex flex-col justify-center items-center text-center p-8 overflow-hidden polymarket-bg">
+    <div class="relative z-10 max-w-7xl mx-auto space-y-8">
+      <div class="fade-in">
+        <i class="fas fa-chart-line mx-auto text-orange-500 mb-6 text-6xl animate-pulse-slow"></i>
+        <h2 id="polymarket-title" class="text-5xl md:text-6xl lg:text-7xl font-bold text-orange-500 drop-shadow-lg">Polymarket</h2>
+        <p id="polymarket-description" class="mt-4 text-xl md:text-2xl text-gray-300 max-w-4xl mx-auto leading-relaxed">Polymarket是一个基于区块链的去中心化预测市场，我在这里通过对现实世界事件进行预测来管理我的投资。这不仅仅是投资，更是对未来趋势的洞察与实践。</p>
+      </div>
+      <div class="fade-in flex flex-wrap justify-center gap-6 mt-12">
+        <a id="polymarket-btn-1" href="https://polymarket.com/user/HyperMarketGambler" target="_blank" rel="noopener noreferrer" class="inline-block px-10 py-5 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-full shadow-2xl transition-all duration-300 transform hover:scale-110">
+          <i class="fa-solid fa-external-link-alt mr-3"></i>@HyperMarketGambler
+        </a>
+        <a id="polymarket-btn-2" href="https://polymarket.com/user/Protracker" target="_blank" rel="noopener noreferrer" class="inline-block px-10 py-5 bg-gray-800 hover:bg-gray-700 text-white font-bold rounded-full shadow-2xl transition-all duration-300 transform hover:scale-110">
+          <i class="fa-solid fa-external-link-alt mr-3"></i>@Protracker
+        </a>
+      </div>
+      <div class="fade-in mt-12 text-gray-500 text-sm italic opacity-70 animate-pulse">
+        <p>“Prediction is the essence of existence.”</p>
+      </div>
+    </div>
+    <div class="absolute top-0 left-0 w-full h-full z-0 pointer-events-none">
+      <div class="w-72 h-72 bg-blue-500 rounded-full opacity-10 blur-3xl absolute top-1/4 right-1/4 animate-pulse-slow"></div>
+      <div class="w-96 h-96 bg-orange-500 rounded-full opacity-10 blur-3xl absolute bottom-1/3 left-1/4 animate-pulse"></div>
+    </div>
+  </section>
+  
+  <section id="partners" class="bg-black py-20 px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="fade-in text-center">
+        <i class="fas fa-handshake mx-auto text-orange-500 mb-6 text-6xl"></i>
+        <h2 id="partners-title" class="text-4xl font-bold text-orange-500">合作方</h2>
+        <p id="partners-description" class="mt-4 text-xl text-gray-400 max-w-3xl mx-auto">我们与以下顶尖的区块链和金融服务提供商建立了合作关系。</p>
+      </div>
+      <div id="partners-grid" class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+        </div>
+    </div>
+  </section>
+
+  <section id="contact" class="bg-gray-950 py-20 px-8">
+    <div class="max-w-7xl mx-auto text-center">
+      <div class="fade-in">
+        <h2 id="contact-title" class="text-4xl font-bold text-orange-500">联系我</h2>
+        <p id="contact-description" class="mt-4 text-xl text-gray-400 max-w-3xl mx-auto">很高兴与你交流！</p>
+      </div>
+      <div class="fade-in">
+        <div class="mt-12 flex justify-center items-center space-x-8">
+          <a href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="icon-container">
+            <i class="fab fa-whatsapp text-6xl icon-base"></i>
+          </a>
+          <a href="https://t.me/" target="_blank" rel="noopener noreferrer" class="icon-container">
+            <i class="fab fa-telegram-plane text-6xl icon-base"></i>
+          </a>
+          <div class="flex flex-col items-center space-y-2">
+            <div class="icon-container">
+              <i class="fa-solid fa-phone-alt text-4xl icon-base"></i>
+            </div>
+            <a href="tel:+886987654321" class="text-lg font-bold text-gray-300 hover:text-orange-500 transition-colors duration-300">+886 987-654-321</a>
+            <span id="contact-phone-label" class="text-sm text-gray-500">手机号码</span>
+          </div>
+          <div class="flex flex-col items-center space-y-2">
+            <div class="icon-container">
+              <i class="fa-solid fa-envelope text-4xl icon-base"></i>
+            </div>
+            <a href="mailto:euphoria.hsuan@gmail.com" class="text-lg font-bold text-gray-300 hover:text-orange-500 transition-colors duration-300">euphoria.hsuan@gmail.com</a>
+            <span id="contact-email-label" class="text-sm text-gray-500">邮箱地址</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="bg-gray-900 py-6 text-center text-gray-500">
+    <p id="footer-text">© 2024 Euphoria Hsuan. All rights reserved.</p>
+  </footer>
+  
+  <script>
+    // ---------------------------------------------------------------------------------------------------------------------
+    // 国际化文本对象 (Internationalization Text Object)
+    // 包含所有支持语言的网站文本内容
+    // ---------------------------------------------------------------------------------------------------------------------
+    const translations = {
+      'zh_CN': {
+        nav: ['首页', '关于我', '投资组合', 'Polymarket', '合作方', '联系方式'],
+        home: {
+          intro: '你好，我是',
+          name: 'Euphoria Hsuan',
+          tagline: '一个热衷于加密货币和去中心化金融的探索者',
+          button: '了解更多',
+        },
+        aboutMe: {
+          title: '关于我',
+          p1: '我是一名对去中心化技术和加密货币充满热情的探索者。我坚信区块链技术拥有改变世界的潜力，能够构建一个更加透明、公平和高效的未来。',
+          skillsTitle: '我的专长和兴趣',
+          skills: [
+            '加密货币投资与分析',
+            '去中心化金融（DeFi）',
+            '预测市场（Polymarket）',
+            '新兴区块链生态系统研究',
+            '智能合约安全审计',
+            '数据驱动的决策',
+          ],
+        },
+        portfolio: {
+          title: '投资组合',
+          description: '以下是我的部分加密货币持有量，仅供参考。',
+          tableHeaders: ['资产', '持有量', '所属网络'],
+          assets: [
+            { asset: 'BTC', amount: '2.5', network: 'Bitcoin' },
+            { asset: 'ETH', amount: '15.3', network: 'Ethereum' },
+            { asset: 'SOL', amount: '120.0', network: 'Solana' },
+            { asset: 'ARB', amount: '500.0', network: 'Arbitrum' },
+            { asset: 'UNI', amount: '800.0', network: 'Ethereum' },
+          ],
+        },
+        polymarket: {
+          title: 'Polymarket',
+          description: 'Polymarket是一个基于区块链的去中心化预测市场，我在这里通过对现实世界事件进行预测来管理我的投资。这不仅仅是投资，更是对未来趋势的洞察与实践。',
+          buttons: ['@HyperMarketGambler', '@Protracker'],
+          insight: '“预测是存在的本质。”',
+        },
+        partners: {
+          title: '合作方',
+          description: '我们与以下顶尖的区块链和金融服务提供商建立了合作关系。',
+          list: [
+            { name: 'Binance', logo: 'https://placehold.co/100x100/222/fff?text=Binance', desc: '全球领先的加密货币交易平台，提供广泛的数字资产交易服务。' },
+            { name: 'Coinbase', logo: 'https://placehold.co/100x100/222/fff?text=Coinbase', desc: '美国最大的加密货币交易所之一，以其安全性和用户友好界面著称。' },
+            { name: 'Polymarket', logo: 'https://placehold.co/100x100/222/fff?text=Polymarket', desc: '一个基于区块链的去中心化预测市场，用于预测真实世界事件。' },
+            { name: 'OKX Wallet', logo: 'https://placehold.co/100x100/222/fff?text=OKX', desc: '一个多链加密货币钱包，提供安全可靠的数字资产管理服务。' },
+            { name: 'Coinglass', logo: 'https://placehold.co/100x100/222/fff?text=Coinglass', desc: '专业的加密货币衍生品数据分析平台，提供深度市场洞察。' },
+            { name: 'MetaMask', logo: 'https://placehold.co/100x100/222/fff?text=MetaMask', desc: '最受欢迎的非托管以太坊钱包之一，用于与去中心化应用互动。' },
+            { name: 'Kraken', logo: 'https://placehold.co/100x100/222/fff?text=Kraken', desc: '另一家领先的加密货币交易所，以其强大的安全功能和机构级服务而闻名。' },
+            { name: 'CoinMarketCap', logo: 'https://placehold.co/100x100/222/fff?text=CMC', desc: '全球领先的加密货币市场数据和排名网站，提供实时价格、图表等信息。' },
+            { name: 'TradingView', logo: 'https://placehold.co/100x100/222/fff?text=TradingView', desc: '一个流行的图表和社交网络平台，供交易者分析市场。' },
+            { name: 'Gemini AI', logo: 'https://placehold.co/100x100/222/fff?text=Gemini+AI', desc: 'Google 开发的先进多模态大型语言模型。' },
+            { name: 'Grok AI', logo: 'https://placehold.co/100x100/222/fff?text=Grok+AI', desc: '由 xAI 提供的 AI 聊天机器人，以其幽默和批判性思维著称。' },
+            { name: 'ChatGPT AI', logo: 'https://placehold.co/100x100/222/fff?text=ChatGPT+AI', desc: '由 OpenAI 训练的大型语言模型，能够进行类似人类的对话。' },
+          ],
+        },
+        contact: {
+          title: '联系我',
+          description: '很高兴与你交流！',
+          phone: '手机号码',
+          email: '邮箱地址',
+        },
+        footer: {
+          copyright: '© 2024 Euphoria Hsuan. 保留所有权利。'
+        },
+        languages: {
+          'zh_CN': '简体中文',
+          'zh_TW': '繁體中文',
+          'en': 'English',
+          'ja': '日本語',
+          'es': 'Español',
+          'fr': 'Français',
+          'de': 'Deutsch',
+          'ko': '한국어',
+          'it': 'Italiano',
+          'nl': 'Nederlands',
+        },
+      },
+      'zh_TW': {
+        nav: ['首頁', '關於我', '投資組合', 'Polymarket', '合作方', '聯繫方式'],
+        home: {
+          intro: '你好，我是',
+          name: 'Euphoria Hsuan',
+          tagline: '一個熱衷於加密貨幣和去中心化金融的探索者',
+          button: '了解更多',
+        },
+        aboutMe: {
+          title: '關於我',
+          p1: '我是一名對去中心化技術和加密貨幣充滿熱情的探索者。我堅信區塊鏈技術擁有改變世界的潛力，能夠構建一個更加透明、公平和高效的未來。',
+          skillsTitle: '我的專長和興趣',
+          skills: [
+            '加密貨幣投資與分析',
+            '去中心化金融（DeFi）',
+            '預測市場（Polymarket）',
+            '新興區塊鏈生態系統研究',
+            '智能合約安全審計',
+            '數據驅動的決策',
+          ],
+        },
+        portfolio: {
+          title: '投資組合',
+          description: '以下是我部分加密貨幣持有量，僅供參考。',
+          tableHeaders: ['資產', '持有量', '所屬網路'],
+          assets: [
+            { asset: 'BTC', amount: '2.5', network: 'Bitcoin' },
+            { asset: 'ETH', amount: '15.3', network: 'Ethereum' },
+            { asset: 'SOL', amount: '120.0', network: 'Solana' },
+            { asset: 'ARB', amount: '500.0', network: 'Arbitrum' },
+            { asset: 'UNI', amount: '800.0', network: 'Ethereum' },
+          ],
+        },
+        polymarket: {
+          title: 'Polymarket',
+          description: 'Polymarket是一個基於區塊鏈的去中心化預測市場，我在這裡透過對現實世界事件進行預測來管理我的投資。這不僅是投資，更是對未來趨勢的洞察與實踐。',
+          buttons: ['@HyperMarketGambler', '@Protracker'],
+          insight: '“預測是存在的本質。”',
+        },
+        partners: {
+          title: '合作方',
+          description: '我們與以下頂尖的區塊鏈和金融服務提供商建立了合作關係。',
+          list: [
+            { name: 'Binance', logo: 'https://placehold.co/100x100/222/fff?text=Binance', desc: '全球領先的加密貨幣交易平臺，提供廣泛的數字資產交易服務。' },
+            { name: 'Coinbase', logo: 'https://placehold.co/100x100/222/fff?text=Coinbase', desc: '美國最大的加密貨幣交易所之一，以其安全性和用戶友好界面著稱。' },
+            { name: 'Polymarket', logo: 'https://placehold.co/100x100/222/fff?text=Polymarket', desc: '一個基於區塊鏈的去中心化預測市場，用於預測真實世界事件。' },
+            { name: 'OKX Wallet', logo: 'https://placehold.co/100x100/222/fff?text=OKX', desc: '一個多鏈加密貨幣錢包，提供安全可靠的數字資產管理服務。' },
+            { name: 'Coinglass', logo: 'https://placehold.co/100x100/222/fff?text=Coinglass', desc: '專業的加密貨幣衍生品數據分析平臺，提供深度市場洞察。' },
+            { name: 'MetaMask', logo: 'https://placehold.co/100x100/222/fff?text=MetaMask', desc: '最受歡迎的非託管以太坊錢包之一，用於與去中心化應用互動。' },
+            { name: 'Kraken', logo: 'https://placehold.co/100x100/222/fff?text=Kraken', desc: '另一家領先的加密貨幣交易所，以其強大的安全功能和機構級服務而聞名。' },
+            { name: 'CoinMarketCap', logo: 'https://placehold.co/100x100/222/fff?text=CMC', desc: '全球領先的加密貨幣市場數據和排名網站，提供實時價格、圖表等信息。' },
+            { name: 'TradingView', logo: 'https://placehold.co/100x100/222/fff?text=TradingView', desc: '一個流行的圖表和社交網路平臺，供交易者分析市場。' },
+            { name: 'Gemini AI', logo: 'https://placehold.co/100x100/222/fff?text=Gemini+AI', desc: 'Google 開發的先進多模態大型語言模型。' },
+            { name: 'Grok AI', logo: 'https://placehold.co/100x100/222/fff?text=Grok+AI', desc: '由 xAI 提供的 AI 聊天機器人，以其幽默和批判性思維著稱。' },
+            { name: 'ChatGPT AI', logo: 'https://placehold.co/100x100/222/fff?text=ChatGPT+AI', desc: '由 OpenAI 訓練的大型語言模型，能夠進行類似人類的對話。' },
+          ],
+        },
+        contact: {
+          title: '聯繫我',
+          description: '很高興與您交流！',
+          phone: '手機號碼',
+          email: '電子郵件地址',
+        },
+        footer: {
+          copyright: '© 2024 Euphoria Hsuan. 保留所有權利。'
+        },
+        languages: {
+          'zh_CN': '简体中文',
+          'zh_TW': '繁體中文',
+          'en': 'English',
+          'ja': '日本語',
+          'es': 'Español',
+          'fr': 'Français',
+          'de': 'Deutsch',
+          'ko': '한국어',
+          'it': 'Italiano',
+          'nl': 'Nederlands',
+        },
+      },
+      'en': {
+        nav: ['Home', 'About Me', 'Portfolio', 'Polymarket', 'Partners', 'Contact'],
+        home: {
+          intro: 'Hello, I am',
+          name: 'Euphoria Hsuan',
+          tagline: 'An explorer passionate about crypto and decentralized finance',
+          button: 'Learn More',
+        },
+        aboutMe: {
+          title: 'About Me',
+          p1: 'I am an explorer passionate about decentralized technology and cryptocurrencies. I firmly believe that blockchain technology has the potential to change the world and build a future that is more transparent, fair, and efficient.',
+          skillsTitle: 'My Expertise and Interests',
+          skills: [
+            'Crypto Investment and Analysis',
+            'Decentralized Finance (DeFi)',
+            'Prediction Markets (Polymarket)',
+            'Emerging Blockchain Ecosystem Research',
+            'Smart Contract Security Audits',
+            'Data-Driven Decision Making',
+          ],
+        },
+        portfolio: {
+          title: 'Portfolio',
+          description: 'A look into my cryptocurrency holdings, for reference only.',
+          tableHeaders: ['Asset', 'Holdings', 'Network'],
+          assets: [
+            { asset: 'BTC', amount: '2.5', network: 'Bitcoin' },
+            { asset: 'ETH', amount: '15.3', network: 'Ethereum' },
+            { asset: 'SOL', amount: '120.0', network: 'Solana' },
+            { asset: 'ARB', amount: '500.0', network: 'Arbitrum' },
+            { asset: 'UNI', amount: '800.0', network: 'Ethereum' },
+          ],
+        },
+        polymarket: {
+          title: 'Polymarket',
+          description: 'Polymarket is a blockchain-based decentralized prediction market where I manage my investments by predicting real-world events. It\'s not just about investing, but also about gaining insights into future trends and putting them into practice.',
+          buttons: ['@HyperMarketGambler', '@Protracker'],
+          insight: '“Prediction is the essence of existence.”',
+        },
+        partners: {
+          title: 'Partners',
+          description: 'We have established partnerships with the following leading blockchain and financial service providers.',
+          list: [
+            { name: 'Binance', logo: 'https://placehold.co/100x100/222/fff?text=Binance', desc: 'The world\'s leading cryptocurrency exchange, offering a wide range of digital asset trading services.' },
+            { name: 'Coinbase', logo: 'https://placehold.co/100x100/222/fff?text=Coinbase', desc: 'One of the largest cryptocurrency exchanges in the United States, known for its security and user-friendly interface.' },
+            { name: 'Polymarket', logo: 'https://placehold.co/100x100/222/fff?text=Polymarket', desc: 'A blockchain-based decentralized prediction market for forecasting real-world events.' },
+            { name: 'OKX Wallet', logo: 'https://placehold.co/100x100/222/fff?text=OKX', desc: 'A multi-chain cryptocurrency wallet that provides secure and reliable digital asset management services.' },
+            { name: 'Coinglass', logo: 'https://placehold.co/100x100/222/fff?text=Coinglass', desc: 'A professional cryptocurrency derivatives data analysis platform, offering deep market insights.' },
+            { name: 'MetaMask', logo: 'https://placehold.co/100x100/222/fff?text=MetaMask', desc: 'One of the most popular non-custodial Ethereum wallets for interacting with decentralized applications.' },
+            { name: 'Kraken', logo: 'https://placehold.co/100x100/222/fff?text=Kraken', desc: 'Another leading crypto exchange, known for its strong security features and institutional-grade services.' },
+            { name: 'CoinMarketCap', logo: 'https://placehold.co/100x100/222/fff?text=CMC', desc: 'The world\'s leading cryptocurrency market data and ranking website, providing real-time prices, charts, and more.' },
+            { name: 'TradingView', logo: 'https://placehold.co/100x100/222/fff?text=TradingView', desc: 'A popular charting and social networking platform for traders to analyze markets.' },
+            { name: 'Gemini AI', logo: 'https://placehold.co/100x100/222/fff?text=Gemini+AI', desc: 'An advanced large language model developed by Google, capable of multimodal reasoning.' },
+            { name: 'Grok AI', logo: 'https://placehold.co/100x100/222/fff?text=Grok+AI', desc: 'An AI chatbot from xAI known for its humor and critical thinking.' },
+            { name: 'ChatGPT AI', logo: 'https://placehold.co/100x100/222/fff?text=ChatGPT+AI', desc: 'A large language model trained by OpenAI, capable of engaging in human-like conversation.' },
+          ],
+        },
+        contact: {
+          title: 'Contact Me',
+          description: 'I would be happy to connect with you!',
+          phone: 'Phone Number',
+          email: 'Email Address',
+        },
+        footer: {
+          copyright: '© 2024 Euphoria Hsuan. All rights reserved.'
+        },
+        languages: {
+          'zh_CN': '简体中文',
+          'zh_TW': '繁體中文',
+          'en': 'English',
+          'ja': '日本語',
+          'es': 'Español',
+          'fr': 'Français',
+          'de': 'Deutsch',
+          'ko': '한국어',
+          'it': 'Italiano',
+          'nl': 'Nederlands',
+        },
+      },
+      'ja': {
+        nav: ['ホーム', '自己紹介', 'ポートフォリオ', 'Polymarket', 'パートナー', '連絡先'],
+        home: {
+          intro: 'こんにちは、私は',
+          name: 'Euphoria Hsuan',
+          tagline: '暗号通貨と分散型金融に情熱を注ぐ探求者です',
+          button: 'もっと知る',
+        },
+        aboutMe: {
+          title: '自己紹介',
+          p1: '私は分散型技術と暗号通貨に情熱を注ぐ探求者です。ブロックチェーン技術には世界を変える可能性があり、より透明で公正、効率的な未来を築けると強く信じています。',
+          skillsTitle: '私の専門分野と興味',
+          skills: [
+            '暗号通貨投資と分析',
+            '分散型金融（DeFi）',
+            '予測市場（Polymarket）',
+            '新興ブロックチェーンエコシステム研究',
+            'スマートコントラクトセキュリティ監査',
+            'データ駆動型意思決定',
+          ],
+        },
+        portfolio: {
+          title: 'ポートフォリオ',
+          description: '参考までに、私の暗号通貨保有量の一部です。',
+          tableHeaders: ['資産', '保有量', 'ネットワーク'],
+          assets: [
+            { asset: 'BTC', amount: '2.5', network: 'Bitcoin' },
+            { asset: 'ETH', amount: '15.3', network: 'Ethereum' },
+            { asset: 'SOL', amount: '120.0', network: 'Solana' },
+            { asset: 'ARB', amount: '500.0', network: 'Arbitrum' },
+            { asset: 'UNI', amount: '800.0', network: 'Ethereum' },
+          ],
+        },
+        polymarket: {
+          title: 'Polymarket',
+          description: 'Polymarketはブロックチェーンベースの分散型予測市場で、現実世界のイベントを予測することで投資を管理しています。これは単なる投資ではなく、未来のトレンドを洞察し、それを実践することでもあります。',
+          buttons: ['@HyperMarketGambler', '@Protracker'],
+          insight: '“予測は存在の本質です。”',
+        },
+        partners: {
+          title: 'パートナー',
+          description: '私たちは以下のトップレベルのブロックチェーンおよび金融サービスプロバイダーと提携しています。',
+          list: [
+            { name: 'Binance', logo: 'https://placehold.co/100x100/222/fff?text=Binance', desc: '世界をリードする暗号通貨取引所であり、幅広いデジタル資産取引サービスを提供しています。' },
+            { name: 'Coinbase', logo: 'https://placehold.co/100x100/222/fff?text=Coinbase', desc: '米国最大の暗号通貨取引所の一つで、そのセキュリティとユーザーフレンドリーなインターフェースで知られています。' },
+            { name: 'Polymarket', logo: 'https://placehold.co/100x100/222/fff?text=Polymarket', desc: '現実世界のイベントを予測するための、ブロックチェーンベースの分散型予測市場です。' },
+            { name: 'OKX Wallet', logo: 'https://placehold.co/100x100/222/fff?text=OKX', desc: '安全で信頼性の高いデジタル資産管理サービスを提供するマルチチェーン暗号通貨ウォレットです。' },
+            { name: 'Coinglass', logo: 'https://placehold.co/100x100/222/fff?text=Coinglass', desc: '深い市場洞察を提供する、専門的な暗号通貨デリバティブデータ分析プラットフォームです。' },
+            { name: 'MetaMask', logo: 'https://placehold.co/100x100/222/fff?text=MetaMask', desc: '分散型アプリケーションとやり取りするための、最も人気のある非保管型イーサリアムウォレットの一つです。' },
+            { name: 'Kraken', logo: 'https://placehold.co/100x100/222/fff?text=Kraken', desc: '強力なセキュリティ機能と機関レベルのサービスで知られる、もう一つの主要な暗号通貨取引所です。' },
+            { name: 'CoinMarketCap', logo: 'https://placehold.co/100x100/222/fff?text=CMC', desc: 'リアルタイムの価格、チャートなどを提供する、世界をリードする暗号通貨市場データおよびランキングサイトです。' },
+            { name: 'TradingView', logo: 'https://placehold.co/100x100/222/fff?text=TradingView', desc: 'トレーダーが市場を分析するための人気のあるチャートおよびソーシャルネットワーキングプラットフォームです。' },
+            { name: 'Gemini AI', logo: 'https://placehold.co/100x100/222/fff?text=Gemini+AI', desc: 'Googleが開発した、マルチモーダル推論が可能な高度な大規模言語モデル。' },
+            { name: 'Grok AI', logo: 'https://placehold.co/100x100/222/fff?text=Grok+AI', desc: 'xAIが提供するAIチャットボットで、ユーモアと批判的思考で知られています。' },
+            { name: 'ChatGPT AI', logo: 'https://placehold.co/100x100/222/fff?text=ChatGPT+AI', desc: 'OpenAIによって訓練された大規模言語モデルで、人間のような会話が可能です。' },
+          ],
+        },
+        contact: {
+          title: '連絡先',
+          description: 'お話できることを楽しみにしています！',
+          phone: '電話番号',
+          email: 'メールアドレス',
+        },
+        footer: {
+          copyright: '© 2024 Euphoria Hsuan. 無断複写・転載を禁じます。'
+        },
+        languages: {
+          'zh_CN': '简体中文',
+          'zh_TW': '繁體中文',
+          'en': 'English',
+          'ja': '日本語',
+          'es': 'Español',
+          'fr': 'Français',
+          'de': 'Deutsch',
+          'ko': '한국어',
+          'it': 'Italiano',
+          'nl': 'Nederlands',
+        },
+      },
+      'es': {
+        nav: ['Inicio', 'Sobre Mí', 'Portafolio', 'Polymarket', 'Socios', 'Contacto'],
+        home: {
+          intro: 'Hola, soy',
+          name: 'Euphoria Hsuan',
+          tagline: 'Un explorador apasionado por las criptomonedas y las finanzas descentralizadas',
+          button: 'Saber Más',
+        },
+        aboutMe: {
+          title: 'Sobre Mí',
+          p1: 'Soy un explorador apasionado por la tecnología descentralizada y las criptomonedas. Creo firmemente que la tecnología blockchain tiene el potencial de cambiar el mundo y construir un futuro más transparente, justo y eficiente.',
+          skillsTitle: 'Mis Habilidades e Intereses',
+          skills: [
+            'Inversión y análisis de criptomonedas',
+            'Finanzas descentralizadas (DeFi)',
+            'Mercados de predicción (Polymarket)',
+            'Investigación de ecosistemas blockchain emergentes',
+            'Auditorías de seguridad de contratos inteligentes',
+            'Toma de decisiones basada en datos',
+          ],
+        },
+        portfolio: {
+          title: 'Portafolio',
+          description: 'Una visión de mis tenencias de criptomonedas, solo como referencia.',
+          tableHeaders: ['Activo', 'Cantidad', 'Red'],
+          assets: [
+            { asset: 'BTC', amount: '2.5', network: 'Bitcoin' },
+            { asset: 'ETH', amount: '15.3', network: 'Ethereum' },
+            { asset: 'SOL', amount: '120.0', network: 'Solana' },
+            { asset: 'ARB', amount: '500.0', network: 'Arbitrum' },
+            { asset: 'UNI', amount: '800.0', network: 'Ethereum' },
+          ],
+        },
+        polymarket: {
+          title: 'Polymarket',
+          description: 'Polymarket es un mercado de predicción descentralizado basado en blockchain, donde gestiono mis inversiones prediciendo eventos del mundo real. No se trata solo de invertir, sino también de obtener información sobre las tendencias futuras y ponerlas en práctica.',
+          buttons: ['@HyperMarketGambler', '@Protracker'],
+          insight: '“La predicción es la esencia de la existencia.”',
+        },
+        partners: {
+          title: 'Socios',
+          description: 'Hemos establecido asociaciones con los siguientes proveedores líderes de servicios financieros y de blockchain.',
+          list: [
+            { name: 'Binance', logo: 'https://placehold.co/100x100/222/fff?text=Binance', desc: 'El intercambio de criptomonedas líder en el mundo, que ofrece una amplia gama de servicios de trading de activos digitales.' },
+            { name: 'Coinbase', logo: 'https://placehold.co/100x100/222/fff?text=Coinbase', desc: 'Uno de los intercambios de criptomonedas más grandes de los Estados Unidos, conocido por su seguridad y su interfaz fácil de usar.' },
+            { name: 'Polymarket', logo: 'https://placehold.co/100x100/222/fff?text=Polymarket', desc: 'Un mercado de predicción descentralizado basado en blockchain para pronosticar eventos del mundo real.' },
+            { name: 'OKX Wallet', logo: 'https://placehold.co/100x100/222/fff?text=OKX', desc: 'Una billetera de criptomonedas multicadena que proporciona servicios de gestión de activos digitales seguros y confiables.' },
+            { name: 'Coinglass', logo: 'https://placehold.co/100x100/222/fff?text=Coinglass', desc: 'Una plataforma profesional de análisis de datos de derivados de criptomonedas, que ofrece una visión profunda del mercado.' },
+            { name: 'MetaMask', logo: 'https://placehold.co/100x100/222/fff?text=MetaMask', desc: 'Una de las billeteras de Ethereum no custodiales más populares para interactuar con aplicaciones descentralizadas.' },
+            { name: 'Kraken', logo: 'https://placehold.co/100x100/222/fff?text=Kraken', desc: 'Otro intercambio de criptomonedas líder, conocido por sus sólidas funciones de seguridad y servicios de nivel institucional.' },
+            { name: 'CoinMarketCap', logo: 'https://placehold.co/100x100/222/fff?text=CMC', desc: 'El sitio web líder mundial en datos y clasificación del mercado de criptomonedas, que ofrece precios en tiempo real, gráficos y más.' },
+            { name: 'TradingView', logo: 'https://placehold.co/100x100/222/fff?text=TradingView', desc: 'Una popular plataforma de gráficos y redes sociales para que los traders analicen los mercados.' },
+            { name: 'Gemini AI', logo: 'https://placehold.co/100x100/222/fff?text=Gemini+AI', desc: 'Un modelo de lenguaje grande multimodal avanzado desarrollado por Google.' },
+            { name: 'Grok AI', logo: 'https://placehold.co/100x100/222/fff?text=Grok+AI', desc: 'Un chatbot de IA de xAI conocido por su humor y pensamiento crítico.' },
+            { name: 'ChatGPT AI', logo: 'https://placehold.co/100x100/222/fff?text=ChatGPT+AI', desc: 'Un modelo de lenguaje grande entrenado por OpenAI, capaz de participar en conversaciones similares a las humanas.' },
+          ],
+        },
+        contact: {
+          title: 'Contáctame',
+          description: '¡Estaré encantado de conectarme contigo!',
+          phone: 'Número de Teléfono',
+          email: 'Dirección de correo electrónico',
+        },
+        footer: {
+          copyright: '© 2024 Euphoria Hsuan. Todos los derechos reservados.'
+        },
+        languages: {
+          'zh_CN': '简体中文',
+          'zh_TW': '繁體中文',
+          'en': 'English',
+          'ja': '日本語',
+          'es': 'Español',
+          'fr': 'Français',
+          'de': 'Deutsch',
+          'ko': '한국어',
+          'it': 'Italiano',
+          'nl': 'Nederlands',
+        },
+      },
+      'fr': {
+        nav: ['Accueil', 'À Propos', 'Portefeuille', 'Polymarket', 'Partenaires', 'Contact'],
+        home: {
+          intro: 'Bonjour, je suis',
+          name: 'Euphoria Hsuan',
+          tagline: 'Un explorateur passionné par la crypto et la finance décentralisée',
+          button: 'En savoir plus',
+        },
+        aboutMe: {
+          title: 'À Propos de Moi',
+          p1: 'Je suis un explorateur passionné par la technologie décentralisée et les cryptomonnaies. Je crois fermement que la technologie blockchain a le potentiel de changer le monde et de construire un avenir plus transparent, juste et efficace.',
+          skillsTitle: 'Mes Compétences et Intérêts',
+          skills: [
+            'Investissement et analyse crypto',
+            'Finance décentralisée (DeFi)',
+            'Marchés de prédiction (Polymarket)',
+            'Recherche sur les écosystèmes blockchain émergents',
+            'Audits de sécurité de contrats intelligents',
+            'Prise de décision basée sur les données',
+          ],
+        },
+        portfolio: {
+          title: 'Portefeuille',
+          description: 'Un aperçu de mes avoirs en cryptomonnaies, à titre de référence uniquement.',
+          tableHeaders: ['Actif', 'Montant', 'Réseau'],
+          assets: [
+            { asset: 'BTC', amount: '2.5', network: 'Bitcoin' },
+            { asset: 'ETH', amount: '15.3', network: 'Ethereum' },
+            { asset: 'SOL', amount: '120.0', network: 'Solana' },
+            { asset: 'ARB', amount: '500.0', network: 'Arbitrum' },
+            { asset: 'UNI', amount: '800.0', network: 'Ethereum' },
+          ],
+        },
+        polymarket: {
+          title: 'Polymarket',
+          description: 'Polymarket est un marché de prédiction décentralisé basé sur la blockchain où je gère mes investissements en prédisant des événements du monde réel. Il ne s\'agit pas seulement d\'investir, mais aussi d\'acquérir des connaissances sur les tendances futures et de les mettre en pratique.',
+          buttons: ['@HyperMarketGambler', '@Protracker'],
+          insight: '« La prédiction est l\'essence de l\'existence. »',
+        },
+        partners: {
+          title: 'Partenaires',
+          description: 'Nous avons établi des partenariats avec les principaux fournisseurs de services financiers et de blockchain suivants.',
+          list: [
+            { name: 'Binance', logo: 'https://placehold.co/100x100/222/fff?text=Binance', desc: 'La principale plateforme d\'échange de cryptomonnaies au monde, offrant un large éventail de services de trading d\'actifs numériques.' },
+            { name: 'Coinbase', logo: 'https://placehold.co/100x100/222/fff?text=Coinbase', desc: 'L\'une des plus grandes bourses de cryptomonnaies aux États-Unis, réputée pour sa sécurité et son interface conviviale.' },
+            { name: 'Polymarket', logo: 'https://placehold.co/100x100/222/fff?text=Polymarket', desc: 'Un marché de prédiction décentralisé basé sur la blockchain pour la prévision d\'événements du monde réel.' },
+            { name: 'OKX Wallet', logo: 'https://placehold.co/100x100/222/fff?text=OKX', desc: 'Un portefeuille de cryptomonnaies multi-chaînes qui offre des services de gestion d\'actifs numériques sécurisés et fiables.' },
+            { name: 'Coinglass', logo: 'https://placehold.co/100x100/222/fff?text=Coinglass', desc: 'Une plateforme professionnelle d\'analyse de données de dérivés de cryptomonnaies, qui offre une vision profonde du marché.' },
+            { name: 'MetaMask', logo: 'https://placehold.co/100x100/222/fff?text=MetaMask', desc: 'Un des portefeuilles Ethereum non-dépositaires les plus populaires pour interagir avec les applications décentralisées.' },
+            { name: 'Kraken', logo: 'https://placehold.co/100x100/222/fff?text=Kraken', desc: 'Un autre échange de cryptomonnaies de premier plan, connu pour ses solides fonctionnalités de sécurité et ses services de niveau institutionnel.' },
+            { name: 'CoinMarketCap', logo: 'https://placehold.co/100x100/222/fff?text=CMC', desc: 'Le site web mondial de référence pour les données de marché et le classement des cryptomonnaies, offrant des prix en temps réel, des graphiques et plus encore.' },
+            { name: 'TradingView', logo: 'https://placehold.co/100x100/222/fff?text=TradingView', desc: 'Une plateforme populaire de graphiques et de réseaux sociaux pour permettre aux traders d\'analyser les marchés.' },
+            { name: 'Gemini AI', logo: 'https://placehold.co/100x100/222/fff?text=Gemini+AI', desc: 'Un modèle de langage avancé multi-modal développé par Google.' },
+            { name: 'Grok AI', logo: 'https://placehold.co/100x100/222/fff?text=Grok+AI', desc: 'Un chatbot d\'IA de xAI connu pour son humour et sa pensée critique.' },
+            { name: 'ChatGPT AI', logo: 'https://placehold.co/100x100/222/fff?text=ChatGPT+AI', desc: 'Un grand modèle de langage entraîné par OpenAI, capable d\'engager des conversations de type humain.' },
+          ],
+        },
+        contact: {
+          title: 'Contactez-moi',
+          description: 'Je serais heureux de me connecter avec vous !',
+          phone: 'Numéro de téléphone',
+          email: 'Adresse e-mail',
+        },
+        footer: {
+          copyright: '© 2024 Euphoria Hsuan. Tous droits réservés.'
+        },
+        languages: {
+          'zh_CN': '简体中文',
+          'zh_TW': '繁體中文',
+          'en': 'English',
+          'ja': '日本語',
+          'es': 'Español',
+          'fr': 'Français',
+          'de': 'Deutsch',
+          'ko': '한국어',
+          'it': 'Italiano',
+          'nl': 'Nederlands',
+        },
+      },
+      'de': {
+        nav: ['Startseite', 'Über mich', 'Portfolio', 'Polymarket', 'Partner', 'Kontakt'],
+        home: {
+          intro: 'Hallo, ich bin',
+          name: 'Euphoria Hsuan',
+          tagline: 'Ein Entdecker, der sich leidenschaftlich für Krypto und dezentrale Finanzen begeistert',
+          button: 'Mehr erfahren',
+        },
+        aboutMe: {
+          title: 'Über mich',
+          p1: 'Ich bin ein Entdecker, der sich leidenschaftlich für dezentrale Technologien und Kryptowährungen einsetzt. Ich bin fest davon überzeugt, dass die Blockchain-Technologie das Potenzial hat, die Welt zu verändern und eine transparentere, gerechtere und effizientere Zukunft zu schaffen.',
+          skillsTitle: 'Meine Expertise und Interessen',
+          skills: [
+            'Krypto-Investment und -Analyse',
+            'Dezentrale Finanzen (DeFi)',
+            'Vorhersagemärkte (Polymarket)',
+            'Erforschung neuer Blockchain-Ökosysteme',
+            'Sicherheitsaudits für Smart Contracts',
+            'Datengetriebene Entscheidungsfindung',
+          ],
+        },
+        portfolio: {
+          title: 'Portfolio',
+          description: 'Ein Einblick in meine Kryptowährungsbestände, nur als Referenz.',
+          tableHeaders: ['Asset', 'Bestand', 'Netzwerk'],
+          assets: [
+            { asset: 'BTC', amount: '2.5', network: 'Bitcoin' },
+            { asset: 'ETH', amount: '15.3', network: 'Ethereum' },
+            { asset: 'SOL', amount: '120.0', network: 'Solana' },
+            { asset: 'ARB', amount: '500.0', network: 'Arbitrum' },
+            { asset: 'UNI', amount: '800.0', network: 'Ethereum' },
+          ],
+        },
+        polymarket: {
+          title: 'Polymarket',
+          description: 'Polymarket ist ein Blockchain-basierter dezentraler Vorhersagemarkt, auf dem ich meine Investitionen verwalte, indem ich reale Ereignisse vorhersage. Es geht nicht nur ums Investieren, sondern auch darum, Einblicke in zukünftige Trends zu gewinnen und diese in die Praxis umzusetzen.',
+          buttons: ['@HyperMarketGambler', '@Protracker'],
+          insight: '“Vorhersage ist das Wesen der Existenz.”',
+        },
+        partners: {
+          title: 'Partner',
+          description: 'Wir haben Partnerschaften mit den folgenden führenden Blockchain- und Finanzdienstleistern aufgebaut.',
+          list: [
+            { name: 'Binance', logo: 'https://placehold.co/100x100/222/fff?text=Binance', desc: 'Die weltweit führende Kryptowährungsbörse, die eine breite Palette von Handelsdienstleistungen für digitale Assets anbietet.' },
+            { name: 'Coinbase', logo: 'https://placehold.co/100x100/222/fff?text=Coinbase', desc: 'Eine der größten Kryptowährungsbörsen in den USA, bekannt für ihre Sicherheit und benutzerfreundliche Oberfläche.' },
+            { name: 'Polymarket', logo: 'https://placehold.co/100x100/222/fff?text=Polymarket', desc: 'Ein Blockchain-basierter dezentraler Vorhersagemarkt für die Prognose von realen Ereignissen.' },
+            { name: 'OKX Wallet', logo: 'https://placehold.co/100x100/222/fff?text=OKX', desc: 'Eine Multi-Chain-Kryptowährungs-Wallet, die sichere und zuverlässige Dienstleistungen zur Verwaltung digitaler Assets anbietet.' },
+            { name: 'Coinglass', logo: 'https://placehold.co/100x100/222/fff?text=Coinglass', desc: 'Eine professionelle Datenanalyseplattform für Kryptowährungsderivate, die tiefe Markteinblicke bietet.' },
+            { name: 'MetaMask', logo: 'https://placehold.co/100x100/222/fff?text=MetaMask', desc: 'Eine der beliebtesten Non-Custodial Ethereum-Wallets für die Interaktion mit dezentralen Anwendungen.' },
+            { name: 'Kraken', logo: 'https://placehold.co/100x100/222/fff?text=Kraken', desc: 'Eine weitere führende Kryptobörse, bekannt für ihre starken Sicherheitsfunktionen und Dienstleistungen auf institutioneller Ebene.' },
+            { name: 'CoinMarketCap', logo: 'https://placehold.co/100x100/222/fff?text=CMC', desc: 'Die weltweit führende Website für Marktdaten und Rankings von Kryptowährungen, die Echtzeitpreise, Charts und mehr bietet.' },
+            { name: 'TradingView', logo: 'https://placehold.co/100x100/222/fff?text=TradingView', desc: 'Eine beliebte Charting- und Social-Networking-Plattform für Trader zur Analyse von Märkten.' },
+            { name: 'Gemini AI', logo: 'https://placehold.co/100x100/222/fff?text=Gemini+AI', desc: 'Ein fortschrittliches multimodales großes Sprachmodell, das von Google entwickelt wurde.' },
+            { name: 'Grok AI', logo: 'https://placehold.co/100x100/222/fff?text=Grok+AI', desc: 'Ein von xAI bereitgestellter KI-Chatbot, der für seinen Humor und sein kritisches Denken bekannt ist.' },
+            { name: 'ChatGPT AI', logo: 'https://placehold.co/100x100/222/fff?text=ChatGPT+AI', desc: 'Ein großes Sprachmodell, das von OpenAI trainiert wurde und in der Lage ist, menschenähnliche Gespräche zu führen.' },
+          ],
+        },
+        contact: {
+          title: 'Kontaktieren Sie mich',
+          description: 'Ich freue mich darauf, mit Ihnen in Kontakt zu treten!',
+          phone: 'Telefonnummer',
+          email: 'E-Mail-Adresse',
+        },
+        footer: {
+          copyright: '© 2024 Euphoria Hsuan. Alle Rechte vorbehalten.'
+        },
+        languages: {
+          'zh_CN': '简体中文',
+          'zh_TW': '繁體中文',
+          'en': 'English',
+          'ja': '日本語',
+          'es': 'Español',
+          'fr': 'Français',
+          'de': 'Deutsch',
+          'ko': '한국어',
+          'it': 'Italiano',
+          'nl': 'Nederlands',
+        },
+      },
+      'ko': {
+        nav: ['홈', '소개', '포트폴리오', 'Polymarket', '파트너', '연락처'],
+        home: {
+          intro: '안녕하세요, 저는',
+          name: 'Euphoria Hsuan',
+          tagline: '암호화폐와 탈중앙화 금융에 열정적인 탐험가',
+          button: '더 알아보기',
+        },
+        aboutMe: {
+          title: '소개',
+          p1: '저는 탈중앙화 기술과 암호화폐에 열정을 가진 탐험가입니다. 저는 블록체인 기술이 세상을 바꾸고, 더 투명하고 공정하며 효율적인 미래를 건설할 잠재력을 가지고 있다고 굳게 믿습니다.',
+          skillsTitle: '저의 전문 분야 및 관심사',
+          skills: [
+            '암호화폐 투자 및 분석',
+            '탈중앙화 금융 (DeFi)',
+            '예측 시장 (Polymarket)',
+            '신흥 블록체인 생태계 연구',
+            '스마트 계약 보안 감사',
+            '데이터 기반 의사 결정',
+          ],
+        },
+        portfolio: {
+          title: '포트폴리오',
+          description: '참고용으로 저의 암호화폐 보유량 일부를 보여드립니다.',
+          tableHeaders: ['자산', '보유량', '네트워크'],
+          assets: [
+            { asset: 'BTC', amount: '2.5', network: 'Bitcoin' },
+            { asset: 'ETH', amount: '15.3', network: 'Ethereum' },
+            { asset: 'SOL', amount: '120.0', network: 'Solana' },
+            { asset: 'ARB', amount: '500.0', network: 'Arbitrum' },
+            { asset: 'UNI', amount: '800.0', network: 'Ethereum' },
+          ],
+        },
+        polymarket: {
+          title: 'Polymarket',
+          description: 'Polymarket은 블록체인 기반의 탈중앙화 예측 시장으로, 저는 이곳에서 현실 세계의 사건들을 예측하며 투자를 관리합니다. 단순히 투자를 넘어 미래 트렌드에 대한 통찰력을 얻고 이를 실제로 적용하는 것입니다.',
+          buttons: ['@HyperMarketGambler', '@Protracker'],
+          insight: '“예측은 존재의 본질입니다.”',
+        },
+        partners: {
+          title: '파트너',
+          description: '저희는 다음과 같은 최고의 블록체인 및 금융 서비스 제공업체들과 파트너 관계를 맺고 있습니다.',
+          list: [
+            { name: 'Binance', logo: 'https://placehold.co/100x100/222/fff?text=Binance', desc: '광범위한 디지털 자산 거래 서비스를 제공하는 세계 최고의 암호화폐 거래소입니다.' },
+            { name: 'Coinbase', logo: 'https://placehold.co/100x100/222/fff?text=Coinbase', desc: '미국에서 가장 큰 암호화폐 거래소 중 하나로, 보안과 사용자 친화적인 인터페이스로 유명합니다.' },
+            { name: 'Polymarket', logo: 'https://placehold.co/100x100/222/fff?text=Polymarket', desc: '현실 세계 사건을 예측하기 위한 블록체인 기반의 탈중앙화 예측 시장입니다.' },
+            { name: 'OKX Wallet', logo: 'https://placehold.co/100x100/222/fff?text=OKX', desc: '안전하고 신뢰할 수 있는 디지털 자산 관리 서비스를 제공하는 멀티 체인 암호화폐 지갑입니다.' },
+            { name: 'Coinglass', logo: 'https://placehold.co/100x100/222/fff?text=Coinglass', desc: '심도 있는 시장 통찰력을 제공하는 전문 암호화폐 파생상품 데이터 분석 플랫폼입니다.' },
+            { name: 'MetaMask', logo: 'https://placehold.co/100x100/222/fff?text=MetaMask', desc: '탈중앙화 애플리케이션과 상호 작용하기 위한 가장 인기 있는 비수탁형 이더리움 지갑 중 하나입니다.' },
+            { name: 'Kraken', logo: 'https://placehold.co/100x100/222/fff?text=Kraken', desc: '강력한 보안 기능과 기관급 서비스로 유명한 또 다른 주요 암호화폐 거래소입니다.' },
+            { name: 'CoinMarketCap', logo: 'https://placehold.co/100x100/222/fff?text=CMC', desc: '실시간 가격, 차트 등을 제공하는 세계 최고의 암호화폐 시장 데이터 및 순위 웹사이트입니다.' },
+            { name: 'TradingView', logo: 'https://placehold.co/100x100/222/fff?text=TradingView', desc: '트레이더들이 시장을 분석하기 위한 인기 있는 차트 및 소셜 네트워킹 플랫폼입니다.' },
+            { name: 'Gemini AI', logo: 'https://placehold.co/100x100/222/fff?text=Gemini+AI', desc: 'Google에서 개발한 고급 멀티모달 대규모 언어 모델입니다.' },
+            { name: 'Grok AI', logo: 'https://placehold.co/100x100/222/fff?text=Grok+AI', desc: 'xAI에서 제공하는 AI 챗봇으로, 유머와 비판적 사고로 잘 알려져 있습니다.' },
+            { name: 'ChatGPT AI', logo: 'https://placehold.co/100x100/222/fff?text=ChatGPT+AI', desc: 'OpenAI가 훈련한 대규모 언어 모델로, 인간과 유사한 대화가 가능합니다.' },
+          ],
+        },
+        contact: {
+          title: '연락처',
+          description: '연락을 주시면 기쁘겠습니다!',
+          phone: '휴대폰 번호',
+          email: '이메일 주소',
+        },
+        footer: {
+          copyright: '© 2024 Euphoria Hsuan. 모든 권리 보유.'
+        },
+        languages: {
+          'zh_CN': '简体中文',
+          'zh_TW': '繁體中文',
+          'en': 'English',
+          'ja': '日本語',
+          'es': 'Español',
+          'fr': 'Français',
+          'de': 'Deutsch',
+          'ko': '한국어',
+          'it': 'Italiano',
+          'nl': 'Nederlands',
+        },
+      },
+      'it': {
+        nav: ['Home', 'Chi sono', 'Portafoglio', 'Polymarket', 'Partner', 'Contatti'],
+        home: {
+          intro: 'Ciao, sono',
+          name: 'Euphoria Hsuan',
+          tagline: 'Un esploratore appassionato di criptovalute e finanza decentralizzata',
+          button: 'Scopri di più',
+        },
+        aboutMe: {
+          title: 'Chi sono',
+          p1: 'Sono un esploratore appassionato di tecnologia decentralizzata e criptovalute. Credo fermamente che la tecnologia blockchain abbia il potenziale per cambiare il mondo e costruire un futuro più trasparente, equo ed efficiente.',
+          skillsTitle: 'Le mie competenze e interessi',
+          skills: [
+            'Investimento e analisi di criptovalute',
+            'Finanza decentralizzata (DeFi)',
+            'Mercati di previsione (Polymarket)',
+            'Ricerca su ecosistemi blockchain emergenti',
+            'Audit di sicurezza per smart contract',
+            'Processo decisionale basato sui dati',
+          ],
+        },
+        portfolio: {
+          title: 'Portafoglio',
+          description: 'Una panoramica delle mie partecipazioni in criptovalute, solo a scopo di riferimento.',
+          tableHeaders: ['Asset', 'Quantità', 'Rete'],
+          assets: [
+            { asset: 'BTC', amount: '2.5', network: 'Bitcoin' },
+            { asset: 'ETH', amount: '15.3', network: 'Ethereum' },
+            { asset: 'SOL', amount: '120.0', network: 'Solana' },
+            { asset: 'ARB', amount: '500.0', network: 'Arbitrum' },
+            { asset: 'UNI', amount: '800.0', network: 'Ethereum' },
+          ],
+        },
+        polymarket: {
+          title: 'Polymarket',
+          description: 'Polymarket è un mercato di previsione decentralizzato basato su blockchain in cui gestisco i miei investimenti prevedendo eventi del mondo reale. Non si tratta solo di investire, ma anche di ottenere informazioni sulle tendenze future e metterle in pratica.',
+          buttons: ['@HyperMarketGambler', '@Protracker'],
+          insight: '“La previsione è l\'essenza dell\'esistenza.”',
+        },
+        partners: {
+          title: 'Partner',
+          description: 'Abbiamo stabilito partnership con i seguenti principali fornitori di servizi finanziari e blockchain.',
+          list: [
+            { name: 'Binance', logo: 'https://placehold.co/100x100/222/fff?text=Binance', desc: 'Il principale exchange di criptovalute al mondo, che offre una vasta gamma di servizi di trading di asset digitali.' },
+            { name: 'Coinbase', logo: 'https://placehold.co/100x100/222/fff?text=Coinbase', desc: 'Uno dei più grandi exchange di criptovalute negli Stati Uniti, noto per la sua sicurezza e l\'interfaccia user-friendly.' },
+            { name: 'Polymarket', logo: 'https://placehold.co/100x100/222/fff?text=Polymarket', desc: 'Un mercato di previsione decentralizzato basato su blockchain per la previsione di eventi del mondo reale.' },
+            { name: 'OKX Wallet', logo: 'https://placehold.co/100x100/222/fff?text=OKX', desc: 'Un portafoglio di criptovalute multi-chain che fornisce servizi di gestione degli asset digitali sicuri e affidabili.' },
+            { name: 'Coinglass', logo: 'https://placehold.co/100x100/222/fff?text=Coinglass', desc: 'Una piattaforma professionale di analisi dei dati sui derivati delle criptovalute, che offre approfondimenti di mercato.' },
+            { name: 'MetaMask', logo: 'https://placehold.co/100x100/222/fff?text=MetaMask', desc: 'Uno dei portafogli Ethereum non custodiali più popolari per interagire con le applicazioni decentralizzate.' },
+            { name: 'Kraken', logo: 'https://placehold.co/100x100/222/fff?text=Kraken', desc: 'Un altro importante exchange di criptovalute, noto per le sue robuste funzionalità di sicurezza e i servizi di livello istituzionale.' },
+            { name: 'CoinMarketCap', logo: 'https://placehold.co/100x100/222/fff?text=CMC', desc: 'Il sito web leader a livello mondiale per i dati di mercato e il ranking delle criptovalute, che fornisce prezzi in tempo reale, grafici e altro ancora.' },
+            { name: 'TradingView', logo: 'https://placehold.co/100x100/222/fff?text=TradingView', desc: 'Una popolare piattaforma di grafici e social networking per i trader che analizzano i mercati.' },
+            { name: 'Gemini AI', logo: 'https://placehold.co/100x100/222/fff?text=Gemini+AI', desc: 'Un modello di linguaggio grande multimodale avanzato sviluppato da Google.' },
+            { name: 'Grok AI', logo: 'https://placehold.co/100x100/222/fff?text=Grok+AI', desc: 'Un chatbot AI di xAI noto per il suo umorismo e il pensiero critico.' },
+            { name: 'ChatGPT AI', logo: 'https://placehold.co/100x100/222/fff?text=ChatGPT+AI', desc: 'Un grande modello di linguaggio addestrato da OpenAI, in grado di partecipare a conversazioni simili a quelle umane.' },
+          ],
+        },
+        contact: {
+          title: 'Contattami',
+          description: 'Sarei felice di mettermi in contatto con te!',
+          phone: 'Numero di telefono',
+          email: 'Indirizzo e-mail',
+        },
+        footer: {
+          copyright: '© 2024 Euphoria Hsuan. Tutti i diritti riservati.'
+        },
+        languages: {
+          'zh_CN': '简体中文',
+          'zh_TW': '繁體中文',
+          'en': 'English',
+          'ja': '日本語',
+          'es': 'Español',
+          'fr': 'Français',
+          'de': 'Deutsch',
+          'ko': '한국어',
+          'it': 'Italiano',
+          'nl': 'Nederlands',
+        },
+      },
+      'nl': {
+        nav: ['Startpagina', 'Over mij', 'Portfolio', 'Polymarket', 'Partners', 'Contact'],
+        home: {
+          intro: 'Hallo, ik ben',
+          name: 'Euphoria Hsuan',
+          tagline: 'Een ontdekkingsreiziger gepassioneerd door crypto en gedecentraliseerde financiën',
+          button: 'Meer informatie',
+        },
+        aboutMe: {
+          title: 'Over mij',
+          p1: 'Ik ben een ontdekkingsreiziger met een passie voor gedecentraliseerde technologie en cryptocurrencies. Ik geloof stellig dat blockchain-technologie het potentieel heeft om de wereld te veranderen en een transparantere, eerlijkere en efficiëntere toekomst op te bouwen.',
+          skillsTitle: 'Mijn expertise en interesses',
+          skills: [
+            'Crypto-investering en -analyse',
+            'Gedecentraliseerde financiën (DeFi)',
+            'Voorspellingsmarkten (Polymarket)',
+            'Onderzoek naar opkomende blockchain-ecosystemen',
+            'Beveiligingsaudits van slimme contracten',
+            'Datagestuurde besluitvorming',
+          ],
+        },
+        portfolio: {
+          title: 'Portfolio',
+          description: 'Een overzicht van mijn cryptovalutabezittingen, alleen ter referentie.',
+          tableHeaders: ['Actief', 'Bezittingen', 'Netwerk'],
+          assets: [
+            { asset: 'BTC', amount: '2.5', network: 'Bitcoin' },
+            { asset: 'ETH', amount: '15.3', network: 'Ethereum' },
+            { asset: 'SOL', amount: '120.0', network: 'Solana' },
+            { asset: 'ARB', amount: '500.0', network: 'Arbitrum' },
+            { asset: 'UNI', amount: '800.0', network: 'Ethereum' },
+          ],
+        },
+        polymarket: {
+          title: 'Polymarket',
+          description: 'Polymarket is een op blockchain gebaseerde gedecentraliseerde voorspellingsmarkt waar ik mijn investeringen beheer door reële gebeurtenissen te voorspellen. Het gaat niet alleen om investeren, maar ook om inzicht te krijgen in toekomstige trends en deze in de praktijk te brengen.',
+          buttons: ['@HyperMarketGambler', '@Protracker'],
+          insight: '“Voorspelling is de essentie van het bestaan.”',
+        },
+        partners: {
+          title: 'Partners',
+          description: 'We hebben partnerschappen opgezet met de volgende toonaangevende blockchain- en financiële dienstverleners.',
+          list: [
+            { name: 'Binance', logo: 'https://placehold.co/100x100/222/fff?text=Binance', desc: 'De grootste cryptovalutabeurs ter wereld, die een breed scala aan handelsdiensten voor digitale activa aanbiedt.' },
+            { name: 'Coinbase', logo: 'https://placehold.co/100x100/222/fff?text=Coinbase', desc: 'Een van de grootste cryptovalutabeurzen in de Verenigde Staten, bekend om zijn beveiliging en gebruiksvriendelijke interface.' },
+            { name: 'Polymarket', logo: 'https://placehold.co/100x100/222/fff?text=Polymarket', desc: 'Een op blockchain gebaseerde gedecentraliseerde voorspellingsmarkt voor het voorspellen van reële gebeurtenissen.' },
+            { name: 'OKX Wallet', logo: 'https://placehold.co/100x100/222/fff?text=OKX', desc: 'Een multi-chain cryptovaluta-wallet die veilige en betrouwbare diensten voor het beheer van digitale activa biedt.' },
+            { name: 'Coinglass', logo: 'https://placehold.co/100x100/222/fff?text=Coinglass', desc: 'Een professioneel platform voor gegevensanalyse van cryptovaluta-derivaten, dat diepgaande marktinformatie biedt.' },
+            { name: 'MetaMask', logo: 'https://placehold.co/100x100/222/fff?text=MetaMask', desc: 'Een van de populairste non-custodial Ethereum-wallets voor interactie met gedecentraliseerde applicaties.' },
+            { name: 'Kraken', logo: 'https://placehold.co/100x100/222/fff?text=Kraken', desc: 'Een andere toonaangevende cryptobeurs, bekend om zijn sterke beveiligingsfuncties en diensten op institutioneel niveau.' },
+            { name: 'CoinMarketCap', logo: 'https://placehold.co/100x100/222/fff?text=CMC', desc: 'De wereldwijd toonaangevende website voor marktgegevens en ranglijsten van cryptocurrencies, met realtime prijzen, grafieken en meer.' },
+            { name: 'TradingView', logo: 'https://placehold.co/100x100/222/fff?text=TradingView', desc: 'Een populair platform voor grafieken en sociale netwerken voor handelaren om markten te analyseren.' },
+            { name: 'Gemini AI', logo: 'https://placehold.co/100x100/222/fff?text=Gemini+AI', desc: 'Een geavanceerd multimodaal groot taalmodel ontwikkeld door Google.' },
+            { name: 'Grok AI', logo: 'https://placehold.co/100x100/222/fff?text=Grok+AI', desc: 'Een AI-chatbot van xAI die bekend staat om zijn humor en kritische denken.' },
+            { name: 'ChatGPT AI', logo: 'https://placehold.co/100x100/222/fff?text=ChatGPT+AI', desc: 'Een groot taalmodel dat door OpenAI is getraind en mensachtige gesprekken kan voeren.' },
+          ],
+        },
+        contact: {
+          title: 'Contacteer mij',
+          description: 'Ik zou graag met u in contact komen!',
+          phone: 'Telefoonnummer',
+          email: 'E-mailadres',
+        },
+        footer: {
+          copyright: '© 2024 Euphoria Hsuan. Alle rechten voorbehouden.'
+        },
+        languages: {
+          'zh_CN': '简体中文',
+          'zh_TW': '繁體中文',
+          'en': 'English',
+          'ja': '日本語',
+          'es': 'Español',
+          'fr': 'Français',
+          'de': 'Deutsch',
+          'ko': '한국어',
+          'it': 'Italiano',
+          'nl': 'Nederlands',
+        },
+      },
+    };
+    
+    let currentLang = 'zh_CN';
+    const navbar = document.getElementById('navbar');
+    const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+    const mobileDrawer = document.getElementById('mobile-drawer');
+    const closeDrawer = document.getElementById('close-drawer');
+    const langToggle = document.getElementById('lang-toggle');
+    const langDrawer = document.getElementById('lang-drawer');
+    const closeLangDrawer = document.getElementById('close-lang-drawer');
+
+    // ---------------------------------------------------------------------------------------------------------------------
+    // 页面内容填充函数 (Page Content Population Function)
+    // 根据当前语言填充所有页面元素
+    // ---------------------------------------------------------------------------------------------------------------------
+    function updateContent(lang) {
+      const t = translations[lang];
+
+      // 更新导航栏
+      const desktopNav = document.getElementById('desktop-nav');
+      const mobileNav = document.getElementById('mobile-nav');
+      desktopNav.innerHTML = '';
+      mobileNav.innerHTML = '';
+      t.nav.forEach((item, index) => {
+        const link = `<a href="#${['home', 'about_me', 'portfolio', 'polymarket', 'partners', 'contact'][index]}" class="text-white hover:text-orange-500 transition-colors duration-300">${item}</a>`;
+        desktopNav.innerHTML += link;
+        mobileNav.innerHTML += `<a href="#${['home', 'about_me', 'portfolio', 'polymarket', 'partners', 'contact'][index]}" class="text-white text-xl font-bold hover:text-orange-500 transition-colors duration-300 w-full p-2 rounded-lg block mobile-nav-link">${item}</a>`;
+      });
+      
+      // 更新主页
+      document.getElementById('home-intro').textContent = t.home.intro;
+      document.getElementById('home-name').textContent = t.home.name;
+      document.getElementById('home-tagline').textContent = t.home.tagline;
+      document.getElementById('learn-more-btn').textContent = t.home.button;
+
+      // 更新关于我
+      document.getElementById('aboutme-title').textContent = t.aboutMe.title;
+      document.getElementById('aboutme-p1').textContent = t.aboutMe.p1;
+      document.getElementById('aboutme-skills-title').textContent = t.aboutMe.skillsTitle;
+      const skillsList = document.getElementById('aboutme-skills-list');
+      skillsList.innerHTML = '';
+      t.aboutMe.skills.forEach(skill => {
+        skillsList.innerHTML += `<li class="flex items-center text-left text-lg text-gray-300 p-2"><i class="fas fa-check-circle text-orange-500 mr-2"></i>${skill}</li>`;
+      });
+
+      // 更新投资组合
+      document.getElementById('portfolio-title').textContent = t.portfolio.title;
+      document.getElementById('portfolio-description').textContent = t.portfolio.description;
+      const tableHeaders = document.getElementById('portfolio-table-headers');
+      tableHeaders.innerHTML = '';
+      t.portfolio.tableHeaders.forEach(header => {
+        tableHeaders.innerHTML += `<th scope="col" class="py-3.5 px-3 text-left text-sm font-semibold text-white">${header}</th>`;
+      });
+      const tableBody = document.getElementById('portfolio-table-body');
+      tableBody.innerHTML = '';
+      t.portfolio.assets.forEach(asset => {
+        tableBody.innerHTML += `<tr class="border-t border-gray-800">
+                                  <td class="whitespace-nowrap py-4 px-3 text-sm font-medium text-white">${asset.asset}</td>
+                                  <td class="whitespace-nowrap py-4 px-3 text-sm text-gray-300">${asset.amount}</td>
+                                  <td class="whitespace-nowrap py-4 px-3 text-sm text-gray-300">${asset.network}</td>
+                                </tr>`;
+      });
+
+      // 更新Polymarket
+      document.getElementById('polymarket-title').textContent = t.polymarket.title;
+      document.getElementById('polymarket-description').textContent = t.polymarket.description;
+      document.getElementById('polymarket-btn-1').innerHTML = `<i class="fa-solid fa-external-link-alt mr-3"></i>${t.polymarket.buttons[0]}`;
+      document.getElementById('polymarket-btn-2').innerHTML = `<i class="fa-solid fa-external-link-alt mr-3"></i>${t.polymarket.buttons[1]}`;
+      document.querySelector('#polymarket .italic').textContent = t.polymarket.insight;
+
+      // 更新合作方
+      document.getElementById('partners-title').textContent = t.partners.title;
+      document.getElementById('partners-description').textContent = t.partners.description;
+      const partnersGrid = document.getElementById('partners-grid');
+      partnersGrid.innerHTML = '';
+      t.partners.list.forEach(partner => {
+        partnersGrid.innerHTML += `
+          <div class="fade-in bg-gray-900 rounded-lg p-6 flex flex-col items-center text-center hover:bg-gray-800 transition-colors duration-300">
+            <img src="${partner.logo}" alt="${partner.name} logo" class="w-24 h-24 mb-4 rounded-full border-2 border-gray-700">
+            <h3 class="text-xl font-semibold text-white">${partner.name}</h3>
+            <p class="mt-2 text-sm text-gray-400">${partner.desc}</p>
+          </div>
+        `;
+      });
+
+      // 更新联系方式
+      document.getElementById('contact-title').textContent = t.contact.title;
+      document.getElementById('contact-description').textContent = t.contact.description;
+      document.getElementById('contact-phone-label').textContent = t.contact.phone;
+      document.getElementById('contact-email-label').textContent = t.contact.email;
+
+      // 更新页脚
+      document.getElementById('footer-text').textContent = t.footer.copyright;
+
+      // 更新语言选择抽屉标题和缩写
+      document.getElementById('lang-drawer-title').textContent = t.languages[lang];
+      document.getElementById('lang-abbr').textContent = lang;
+
+      // 更新语言选项
+      const langOptions = document.getElementById('lang-options');
+      langOptions.innerHTML = '';
+      for (const langKey in t.languages) {
+        langOptions.innerHTML += `<button class="lang-option text-white text-xl font-bold p-2 rounded-lg text-left hover:bg-orange-500 transition-colors duration-300" data-lang="${langKey}">${t.languages[langKey]}</button>`;
+      }
+      
+      // 重新绑定事件监听器
+      attachNavEventListeners();
+      attachLangEventListeners();
+      initScrollAnimations();
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------------
+    // 抽屉菜单和语言切换功能 (Drawer Menu and Language Toggle Functionality)
+    // ---------------------------------------------------------------------------------------------------------------------
+    mobileMenuToggle.addEventListener('click', () => {
+      mobileDrawer.classList.remove('translate-x-full');
+    });
+    closeDrawer.addEventListener('click', () => {
+      mobileDrawer.classList.add('translate-x-full');
+    });
+
+    langToggle.addEventListener('click', () => {
+      langDrawer.classList.remove('translate-x-full');
+    });
+    closeLangDrawer.addEventListener('click', () => {
+      langDrawer.classList.add('translate-x-full');
+    });
+
+    function attachLangEventListeners() {
+      document.querySelectorAll('.lang-option').forEach(button => {
+        button.addEventListener('click', (e) => {
+          const lang = e.target.dataset.lang;
+          currentLang = lang;
+          updateContent(currentLang);
+          langDrawer.classList.add('translate-x-full');
+        });
+      });
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------------
+    // 导航栏平滑滚动和活动状态高亮功能 (Navbar Smooth Scroll and Active State Highlight)
+    // ---------------------------------------------------------------------------------------------------------------------
+    function attachNavEventListeners() {
+      const allNavLinks = document.querySelectorAll('nav a[href^="#"], .mobile-nav a[href^="#"]');
+      allNavLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          const targetId = e.target.closest('a').getAttribute('href');
+          const targetElement = document.querySelector(targetId);
+          if (targetElement) {
+            // 使用原生平滑滚动
+            targetElement.scrollIntoView({ behavior: 'smooth' });
+            // 如果是移动端菜单，关闭抽屉
+            if (mobileDrawer) {
+              mobileDrawer.classList.add('translate-x-full');
+            }
+          }
+        });
+      });
+    }
+    
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) {
+        navbar.style.backgroundColor = 'rgba(17, 24, 39, 0.9)'; /* bg-gray-900 with opacity */
+        navbar.classList.add('backdrop-blur-sm');
+      } else {
+        navbar.style.backgroundColor = 'transparent';
+        navbar.classList.remove('backdrop-blur-sm');
+      }
+    });
+
+    // ---------------------------------------------------------------------------------------------------------------------
+    // 滚动动画功能 (Scroll Animation Functionality)
+    // ---------------------------------------------------------------------------------------------------------------------
+    function initScrollAnimations() {
+      const fadeInElements = document.querySelectorAll('.fade-in');
+      const observerOptions = {
+        root: null,
+        rootMargin: '0px',
+        threshold: 0.1
+      };
+      
+      const observer = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, observerOptions);
+
+      fadeInElements.forEach(el => {
+        observer.observe(el);
+      });
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------------
+    // 页面加载和初始化 (Page Load and Initialization)
+    // ---------------------------------------------------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      updateContent(currentLang);
+      initScrollAnimations();
+    });
+  </script>
+</body>
+</html>
